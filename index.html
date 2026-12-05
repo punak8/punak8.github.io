@@ -309,13 +309,7 @@
 
             <!-- لیست شارژها -->
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
-                    <h2 id="charges-title" style="margin:0;">صورتحساب‌ها و وضعیت پرداخت</h2>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; width:auto;">
-                        <button id="clear-charges-button" class="outline" style="width:auto; padding:8px 12px; font-size:0.82rem;" onclick="clearVisibleCharges()">🧹 پاکسازی صفحه</button>
-                        <button id="archive-charges-button" class="outline" style="width:auto; padding:8px 12px; font-size:0.82rem;" onclick="toggleArchive()">📦 نمایش بایگانی</button>
-                    </div>
-                </div>
+                <h2>صورتحساب‌ها و وضعیت پرداخت</h2>
                 <div id="charges-container">در حال دریافت اطلاعات...</div>
             </div>
         </div>
@@ -335,9 +329,6 @@
 
         let currentUser = null;
         let isAdmin = false;
-        let viewingArchive = false;
-        let hiddenChargeIds = new Set();
-        let currentDisplayedCharges = [];
 
         window.addEventListener("DOMContentLoaded", async () => {
             if (!db) {
@@ -520,9 +511,7 @@
             await db.auth.signOut();
             currentUser = null;
             isAdmin = false;
-            viewingArchive = false;
-            hiddenChargeIds = new Set();
-            currentDisplayedCharges = [];
+            
             document.getElementById("login-user").value = "";
             document.getElementById("login-pass").value = "";
             document.getElementById("current-password").value = "";
@@ -535,77 +524,9 @@
             document.getElementById("dashboard").classList.add("hidden");
         }
 
-        function updateArchiveHeader() {
-            const title = document.getElementById("charges-title");
-            const clearButton = document.getElementById("clear-charges-button");
-            const archiveButton = document.getElementById("archive-charges-button");
-            if (viewingArchive) {
-                title.textContent = "بایگانی صورتحساب‌های پنهان‌شده";
-                clearButton.classList.add("hidden");
-                archiveButton.textContent = "⬅️ بازگشت به صورتحساب‌ها";
-            } else {
-                title.textContent = "صورتحساب‌ها و وضعیت پرداخت";
-                clearButton.classList.remove("hidden");
-                archiveButton.textContent = "📦 نمایش بایگانی";
-            }
-        }
-
-        function toggleArchive() {
-            viewingArchive = !viewingArchive;
-            updateArchiveHeader();
-            loadCharges();
-        }
-
-        async function hideCharge(chargeId) {
-            const { error } = await db.from("charge_hides").insert({ charge_id: chargeId, user_id: currentUser.id });
-            if (error && !String(error.message || "").toLowerCase().includes("duplicate")) {
-                alert("خطا در پنهان کردن صورتحساب: " + error.message);
-                return;
-            }
-            loadCharges();
-        }
-
-        async function restoreCharge(chargeId) {
-            const { error } = await db.from("charge_hides")
-                .delete()
-                .eq("charge_id", chargeId)
-                .eq("user_id", currentUser.id);
-            if (error) {
-                alert("خطا در بازگردانی صورتحساب: " + error.message);
-                return;
-            }
-            loadCharges();
-        }
-
-        async function clearVisibleCharges() {
-            const paidCharges = currentDisplayedCharges.filter(item => item.is_paid);
-            if (!paidCharges.length) {
-                alert("صورتحساب پرداخت‌شده‌ای برای پاکسازی وجود ندارد.");
-                return;
-            }
-            const rows = paidCharges.map(item => ({ charge_id: item.id, user_id: currentUser.id }));
-            const { error } = await db.from("charge_hides").insert(rows);
-            if (error && !String(error.message || "").toLowerCase().includes("duplicate")) {
-                alert("خطا در پاکسازی صورتحساب‌ها: " + error.message);
-                return;
-            }
-            loadCharges();
-        }
-
         async function loadCharges() {
             const container = document.getElementById("charges-container");
             container.innerHTML = "<div style='color: var(--text-muted); text-align: center; padding: 20px;'>در حال دریافت اطلاعات...</div>";
-            updateArchiveHeader();
-
-            hiddenChargeIds = new Set();
-            if (currentUser && currentUser.id) {
-                const { data: hideRows, error: hideError } = await db.from("charge_hides").select("charge_id").eq("user_id", currentUser.id);
-                if (!hideError && Array.isArray(hideRows)) {
-                    hiddenChargeIds = new Set(hideRows.map(row => row.charge_id));
-                } else if (hideError) {
-                    console.warn("خطا در دریافت بایگانی صورتحساب‌ها:", hideError.message);
-                }
-            }
 
             let query = db.from("charges").select("*").order("created_at", { ascending: false });
             let identity = null;
@@ -626,17 +547,13 @@
                 return;
             }
 
-            const roleVisibleData = (!isAdmin && identity && identity.role !== "owner")
+            const visibleData = (!isAdmin && identity && identity.role !== "owner")
                 ? (data || []).filter(item => {
                     const roleTarget = { tenant: "resident", nonResidentOwner: "owner", unitResident: "resident" }[identity.role];
                     const target = item.target_type == null ? "all" : item.target_type;
                     return target === "all" || target === roleTarget;
                 })
                 : (data || []);
-            const visibleData = roleVisibleData.filter(item => viewingArchive
-                ? hiddenChargeIds.has(item.id)
-                : !hiddenChargeIds.has(item.id));
-            currentDisplayedCharges = visibleData;
 
             if (visibleData.length === 0) {
                 container.innerHTML = "<div style='color: var(--text-muted); text-align: center; padding: 20px;'>صورتحسابی ثبت نشده است.</div>";
@@ -662,9 +579,7 @@
                 }
 
                 let actionHtml = "";
-                if (viewingArchive) {
-                    actionHtml = `<button style="margin-top:12px; width:auto; padding: 7px 16px; background: #16a34a; font-size: 0.88rem;" onclick="restoreCharge(${item.id})">♻️ بازگردانی</button>`;
-                } else if (isAdmin && !item.is_paid) {
+                if (isAdmin && !item.is_paid) {
                     actionHtml = `<button style="margin-top:12px; width:auto; padding: 7px 16px; background: #16a34a; font-size: 0.88rem;" onclick="confirmPayment(${item.id})">تأیید دریافت وجه</button>`;
                 } else if (!isAdmin && !item.is_paid) {
                     actionHtml = `
@@ -675,9 +590,6 @@
                             <button style="padding: 8px 14px; font-size: 0.88rem;" onclick="submitReceipt(${item.id})">ارسال رسید پرداخت</button>
                         </div>
                     `;
-                }
-                if (!viewingArchive) {
-                    actionHtml += `<button class="outline" style="margin-top:12px; width:auto; padding:7px 16px; font-size:0.88rem;" onclick="hideCharge(${item.id})">پنهان کردن</button>`;
                 }
 
                 div.innerHTML = `
