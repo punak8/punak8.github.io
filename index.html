@@ -301,6 +301,7 @@
             </details>
 
             <!-- بخش ثبت شارژ مخصوص مدیر -->
+    
             <div id="admin-create-charge" class="card hidden" style="border-top: 4px solid var(--primary);">
                 <h2>ثبت صورتحساب شارژ جدید</h2>
                 <div class="form-group">
@@ -315,6 +316,29 @@
                         <option value="owner">مالکان (مالک ساکن و مالک غیرساکن)</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label for="new-charge-month">دوره یا ماه:</label>
+                    <input type="text" id="new-charge-month" placeholder="مثلاً: شارژ آبان یا هزینه تعمیر آسانسور">
+                </div>
+                <div class="form-group">
+                    <label for="new-charge-amount">مبلغ (تومان):</label>
+                    <input type="number" id="new-charge-amount" placeholder="مبلغ به تومان">
+                </div>
+                <div class="form-group">
+                    <label for="new-charge-desc">توضیحات (اختیاری):</label>
+                    <textarea id="new-charge-desc" rows="2" placeholder="توضیحات اضافی..."></textarea>
+                </div>
+                <button onclick="handleCreateCharge()">ثبت صورتحساب</button>
+
+                <!-- منطقه حساس مدیر: پاک‌سازی کامل سامانه -->
+                <div style="margin-top: 25px; padding-top: 15px; border-top: 1px dashed #ef4444; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <span style="font-size: 0.85rem; color: #dc2626; font-weight: bold;">منطقه حساس مدیر (صفر کیلومتر کردن):</span>
+                    <button type="button" onclick="hardResetAllData()" style="background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 6px rgba(220,38,38,0.3); width: auto;">
+                        🗑️ پاک‌سازی کامل سامانه
+                    </button>
+                </div>
+            </div>
+
                 <div class="form-group">
                     <label for="new-charge-month">نام دوره / ماه:</label>
                     <input type="text" id="new-charge-month" placeholder="مثلاً: آبان ۱۴۰۳">
