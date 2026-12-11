@@ -905,8 +905,8 @@
             }
         }
 
-        async function hardResetAllData() {
-    // ۱. بررسی دسترسی: فقط ادمین اجازه دارد
+      async function hardResetAllData() {
+    // ۱. بررسی دسترسی
     if (!isAdmin) {
         alert("خطای دسترسی: فقط مدیر ساختمان مجاز به بازنشانی کامل سامانه است.");
         return;
@@ -923,7 +923,7 @@
     );
     if (!step1) return;
 
-    // مرحله دوم تایید (جهت جلوگیری از کلیک تصادفی)
+    // مرحله دوم تایید
     const step2 = prompt("برای تایید نهایی و پاک‌سازی کامل سامانه، عبارت زیر را دقیقاً تایپ کنید:\nحذف کامل");
     if (step2 !== "حذف کامل") {
         alert("عملیات لغو شد. عبارت وارد شده صحیح نبود.");
@@ -937,9 +937,13 @@
     }
 
     try {
-        // ۱. پاک‌سازی جدول charge_hides (ردیف‌های پنهان‌شده)
-        const { error: hideErr } = await db.from("charge_hides").delete().neq("charge_id", "00000000-0000-0000-0000-000000000000");
-        if (hideErr) console.warn("خطا یا عدم وجود رکورد در charge_hides:", hideErr);
+        // ۱. پاک‌سازی جدول charge_hides (شناسه عددی charge_id != -1)
+        try {
+            const { error: hideErr } = await db.from("charge_hides").delete().neq("charge_id", -1);
+            if (hideErr) console.warn("پیام charge_hides:", hideErr);
+        } catch (e) {
+            console.warn("خطای احتمالی charge_hides:", e);
+        }
 
         // ۲. پاک‌سازی فایل‌های رسید از Storage (باکت receipts)
         try {
@@ -949,10 +953,10 @@
                 await db.storage.from("receipts").remove(filesToRemove);
             }
         } catch (e) {
-            console.warn("خطا در تخلیه باکت رسیدها:", e);
+            console.warn("خطا در باکت رسیدها:", e);
         }
 
-        // ۳. پاک‌سازی فایل‌های گزارش مالی از Storage (باکت poonak-financial-pdfs)
+        // ۳. پاک‌سازی فایل‌های PDF از Storage (باکت poonak-financial-pdfs)
         try {
             const { data: pdfFiles, error: listPdfErr } = await db.storage.from("poonak-financial-pdfs").list("", { limit: 1000 });
             if (!listPdfErr && pdfFiles && pdfFiles.length > 0) {
@@ -960,14 +964,14 @@
                 await db.storage.from("poonak-financial-pdfs").remove(pdfsToRemove);
             }
         } catch (e) {
-            console.warn("خطا در تخلیه باکت PDFها:", e);
+            console.warn("خطا در باکت PDFها:", e);
         }
 
-        // ۴. پاک‌سازی جدول charges (صورتحساب‌ها)
-        const { error: chargeErr } = await db.from("charges").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+        // ۴. پاک‌سازی جدول اصلی شارژها (شناسه عددی id != -1)
+        const { error: chargeErr } = await db.from("charges").delete().neq("id", -1);
         if (chargeErr) throw chargeErr;
 
-        alert("✅ سامانه با موفقیت صفر کیلومتر شد و تمام داده‌ها و فایل‌ها پاک گردیدند.");
+        alert("✅ سامانه با موفقیت صفر کیلومتر شد و تمام داده‌ها پاک گردیدند.");
 
         // به‌روزرسانی بخش‌های صفحه
         if (typeof loadCharges === "function") await loadCharges();
