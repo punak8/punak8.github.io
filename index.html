@@ -230,31 +230,51 @@
 </head>
 <body>
     <div class="container">
-        <!-- فرم لاگین زیبا -->
+        <!-- کارت لاگین اختصاصی پونک ۸ -->
         <div id="login-card" class="card">
-            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 15px;">
-    <!-- ساعت زنده -->
-    <div style="direction: ltr; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.2); padding: 5px 15px; border-radius: 20px; color: #1d4ed8; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px;">
-        <span id="live-clock">--:--:--</span> 🕒
-    </div>
-    <!-- آیکون شکیل ساختمان -->
-    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);">
-        🏢
-    </div>
-</div>
+            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 18px;">
+                <!-- ساعت زنده -->
+                <div style="direction: ltr; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); padding: 6px 16px; border-radius: 25px; color: #1d4ed8; font-weight: 700; font-size: 0.95rem; margin-bottom: 12px; letter-spacing: 1px;">
+                    <span id="live-clock">--:--:--</span> 🕒
+                </div>
+                <!-- آیکون لوگوی ساختمان -->
+                <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 16px rgba(37,99,235,0.35);">
+                    🏢
+                </div>
+            </div>
 
-            <h1>امور مالی ساختمان پونک</h1>
-            <div class="form-group">
-                <label for="login-user">شماره واحد (یا نام کاربری مدیر)</label>
-                <input type="text" id="login-user" placeholder="مثلاً: 1 یا admin">
+            <h1 style="text-align: center; margin-bottom: 6px; font-size: 1.35rem; color: #1e293b;">امور مالی مجتمع پونک ۸</h1>
+            <p style="text-align: center; color: #64748b; font-size: 0.85rem; margin-top: 0; margin-bottom: 20px;">سامانه مدیریت شارژ و گزارش‌های مالی</p>
+
+            <!-- پیام خطا درون فرم (به‌جای آلرت مرورگر) -->
+            <div id="login-error-msg" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 15px; text-align: center;"></div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label for="login-user" style="display: block; margin-bottom: 6px; font-size: 0.88rem; font-weight: 600; color: #334155;">شماره واحد یا نام کاربری</label>
+                <input type="text" id="login-user" placeholder="مثلاً: 1 یا admin" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
             </div>
-            <div class="form-group">
-                <label for="login-pass">رمز عبور</label>
-                <input type="password" id="login-pass" placeholder="••••••••">
+
+            <div class="form-group" style="margin-bottom: 14px; position: relative;">
+                <label for="login-pass" style="display: block; margin-bottom: 6px; font-size: 0.88rem; font-weight: 600; color: #334155;">رمز عبور</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                    <input type="password" id="login-pass" placeholder="••••••••" style="width: 100%; box-sizing: border-box; padding: 10px 38px 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                    <!-- دکمه چشم برای دیدن رمز -->
+                    <button type="button" onclick="togglePasswordVisibility()" style="position: absolute; left: 10px; background: none; border: none; padding: 0; margin: 0; cursor: pointer; font-size: 1.1rem; color: #64748b; width: auto; box-shadow: none;" title="نمایش/مخفی‌سازی رمز">
+                        <span id="eye-icon">👁️</span>
+                    </button>
+                </div>
             </div>
-            <button onclick="handleLogin()">ورود به حساب</button>
+
+            <!-- ذخیره نام کاربری (مرا به خاطر بسپار) -->
+            <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 18px; font-size: 0.85rem; color: #475569;">
+                <input type="checkbox" id="remember-me" style="width: 16px; height: 16px; cursor: pointer; accent-color: #2563eb; margin: 0;">
+                <label for="remember-me" style="cursor: pointer; user-select: none;">مرا به خاطر بسپار</label>
+            </div>
+
+            <button type="button" id="btn-login-submit" onclick="handleLogin()" style="width: 100%; padding: 11px; font-size: 0.95rem; font-weight: bold; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer;">ورود به حساب</button>
         </div>
 
+        
         <!-- داشبورد اصلی -->
         <div id="dashboard" class="hidden">
                            <div class="header-bar">
@@ -506,6 +526,21 @@
                 alert("نام کاربری یا رمز عبور اشتباه است: " + error.message);
                 return;
             }
+
+            // ذخیره نام کاربری در صورت انتخاب تیک
+const rememberMe = document.getElementById('remember-me');
+if (rememberMe && rememberMe.checked) {
+    localStorage.setItem('poonak_saved_user', username);
+} else {
+    localStorage.removeItem('poonak_saved_user');
+}
+const errBox = document.getElementById('login-error-msg');
+if (errBox) {
+    errBox.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+    errBox.style.display = 'block';
+}
+
+            
             setupUserSession(data.user);
         }
 
@@ -1056,6 +1091,62 @@ function runQuickCalc() {
     }
 }
 
+// ۱. راه‌اندازی ساعت زنده
+function startLiveClocks() {
+    function tick() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('fa-IR', { hour12: false });
+        
+        const loginClock = document.getElementById('live-clock');
+        if (loginClock) loginClock.textContent = timeStr;
+        
+        const panelClocks = document.querySelectorAll('.live-panel-clock span');
+        panelClocks.forEach(el => el.textContent = timeStr);
+    }
+    tick();
+    setInterval(tick, 1000);
+}
+
+// ۲. نمایش و مخفی‌سازی رمز عبور
+function togglePasswordVisibility() {
+    const passInput = document.getElementById('login-pass');
+    const eyeIcon = document.getElementById('eye-icon');
+    if (!passInput) return;
+    if (passInput.type === 'password') {
+        passInput.type = 'text';
+        if (eyeIcon) eyeIcon.textContent = '🙈';
+    } else {
+        passInput.type = 'password';
+        if (eyeIcon) eyeIcon.textContent = '👁️';
+    }
+}
+
+// ۳. پشتیبانی از کلید Enter و بازیابی کاربر به خاطر سپرده شده
+document.addEventListener('DOMContentLoaded', () => {
+    startLiveClocks();
+
+    const userInput = document.getElementById('login-user');
+    const passInput = document.getElementById('login-pass');
+    const rememberCheckbox = document.getElementById('remember-me');
+
+    // بازیابی نام کاربری ذخیره شده
+    const savedUser = localStorage.getItem('poonak_saved_user');
+    if (savedUser && userInput && rememberCheckbox) {
+        userInput.value = savedUser;
+        rememberCheckbox.checked = true;
+        if (passInput) passInput.focus();
+    }
+
+    // ارسال با زدن Enter در هر دو فیلد
+    [userInput, passInput].forEach(input => {
+        if (!input) return;
+        input.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+    });
+});
 
 
     
