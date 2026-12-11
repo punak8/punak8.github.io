@@ -232,6 +232,17 @@
     <div class="container">
         <!-- فرم لاگین زیبا -->
         <div id="login-card" class="card">
+            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 15px;">
+    <!-- ساعت زنده -->
+    <div style="direction: ltr; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.2); padding: 5px 15px; border-radius: 20px; color: #1d4ed8; font-weight: bold; font-size: 0.9rem; margin-bottom: 10px;">
+        <span id="live-clock">--:--:--</span> 🕒
+    </div>
+    <!-- آیکون شکیل ساختمان -->
+    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(37,99,235,0.3);">
+        🏢
+    </div>
+</div>
+
             <h1>امور مالی ساختمان پونک</h1>
             <div class="form-group">
                 <label for="login-user">شماره واحد (یا نام کاربری مدیر)</label>
@@ -880,6 +891,17 @@ $('pdf-refresh').addEventListener('click',refresh);$('pdf-upload').addEventListe
 const dash=$('dashboard');function sync(){const visible=state();card.hidden=!visible;$('pdf-admin-controls').style.display=visible&&appState.isAdmin?'block':'none';if(visible){if(!card.dataset.epoch||card.dataset.epoch!==String(epoch)){card.dataset.epoch=String(epoch);refresh()}}else{epoch++;card.dataset.epoch='';$('pdf-items').replaceChildren();$('pdf-title').value='';$('pdf-file').value='';status('')}}
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});setInterval(sync,700);sync();
 })();
+    // ساعت دیجیتال زنده
+function updateClock() {
+    const clockEl = document.getElementById('live-clock');
+    if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('fa-IR');
+    }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
 </script>
 </body>
 </html>
