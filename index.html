@@ -503,46 +503,71 @@
             return null;
         }
 
-        async function handleLogin() {
-            const userInput = document.getElementById("login-user").value.trim().toLowerCase();
-            const password = document.getElementById("login-pass").value;
+     async function handleLogin() {
+    const userInputField = document.getElementById("login-user");
+    const userInput = userInputField.value.trim().toLowerCase();
+    const password = document.getElementById("login-pass").value; // فرض بر این است که ID فیلد رمز login-pass است
 
-            if (!userInput || !password) {
-                alert("لطفاً شماره واحد/نام کاربری و رمز عبور را وارد کنید.");
-                return;
-            }
-            const identity = getLoginIdentity(userInput);
-            if (!identity) {
-                alert("نام کاربری نامعتبر است. از admin، الگوی o1 تا o8، t1 تا t8، n1 تا n8 یا شماره واحد معتبر استفاده کنید.");
-                return;
-            }
-            if (!db) {
-                alert("برای استقرار برنامه، کلید عمومی anon/publishable سوپابیس را در SUPABASE_KEY قرار دهید. کلید service role قابل استفاده نیست.");
-                return;
-            }
+    const errBox = document.getElementById('login-error-msg');
+    if (errBox) {
+        errBox.style.display = 'none';
+        errBox.textContent = '';
+    }
 
-            const { data, error } = await db.auth.signInWithPassword({ email: identity.email, password });
-            if (error) {
-                alert("نام کاربری یا رمز عبور اشتباه است: " + error.message);
-                return;
-            }
-
-            // ذخیره نام کاربری در صورت انتخاب تیک
-const rememberMe = document.getElementById('remember-me');
-if (rememberMe && rememberMe.checked) {
-    localStorage.setItem('poonak_saved_user', username);
-} else {
-    localStorage.removeItem('poonak_saved_user');
-}
-const errBox = document.getElementById('login-error-msg');
-if (errBox) {
-    errBox.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
-    errBox.style.display = 'block';
-}
-
-            
-            setupUserSession(data.user);
+    if (!userInput || !password) {
+        if (errBox) {
+            errBox.textContent = 'لطفاً نام کاربری و رمز عبور را وارد کنید.';
+            errBox.style.display = 'block';
+        } else {
+            alert("لطفاً شماره واحد/نام کاربری و رمز عبور را وارد کنید.");
         }
+        return;
+    }
+
+    // ذخیره یا پاک کردن نام کاربری بر اساس تیک «مرا به خاطر بسپار»
+    const rememberCheckbox = document.getElementById('remember-me');
+    if (rememberCheckbox && rememberCheckbox.checked) {
+        localStorage.setItem('poonak_saved_user', userInput);
+    } else {
+        localStorage.removeItem('poonak_saved_user');
+    }
+
+    const identity = getLoginIdentity(userInput);
+    if (!identity) {
+        if (errBox) {
+            errBox.textContent = 'نام کاربری نامعتبر است.';
+            errBox.style.display = 'block';
+        } else {
+            alert("نام کاربری نامعتبر است.");
+        }
+        return;
+    }
+
+    if (!db) {
+        if (errBox) {
+            errBox.textContent = 'خطای اتصال به دیتابیس (کلید Supabase تنظیم نشده).';
+            errBox.style.display = 'block';
+        } else {
+            alert("تنظیمات دیتابیس برقرار نیست.");
+        }
+        return;
+    }
+
+    const { data, error } = await db.auth.signInWithPassword({ email: identity.email, password });
+    if (error) {
+        if (errBox) {
+            errBox.textContent = 'نام کاربری یا رمز عبور اشتباه است.';
+            errBox.style.display = 'block';
+        } else {
+            alert("نام کاربری یا رمز عبور اشتباه است.");
+        }
+        return;
+    }
+
+    setupUserSession(data.user);
+}
+
+        
 
        async function setupUserSession(user) {
     const identity = getSessionIdentity(user.email);
