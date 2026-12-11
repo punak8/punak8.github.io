@@ -923,5 +923,21 @@ updateClock();
 
 
 </script>
+    <!-- دکمه باز کردن ماشین‌حساب آماده -->
+<button onclick="var c=document.getElementById('ready-calc'); c.style.display = c.style.display==='none'?'block':'none';" 
+        style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: #2563eb; color: #fff; border: none; border-radius: 50px; padding: 10px 18px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 6px;">
+    🧮 ماشین‌حساب
+</button>
+
+<!-- ویجت ماشین‌حساب آماده -->
+<div id="ready-calc" style="display: none; position: fixed; bottom: 75px; left: 20px; z-index: 10000; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); overflow: hidden; border: 1px solid #cbd5e1;">
+    <div style="background: #1e293b; color: white; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+        <span>ماشین‌حساب</span>
+        <span onclick="document.getElementById('ready-calc').style.display='none'" style="cursor: pointer; font-weight: bold;">✕</span>
+    </div>
+    <!-- این خط، خودِ ماشین‌حساب آماده را بارگذاری می‌کند -->
+    <iframe src="https://web2.0calc.com/widgets/horizontal/?options=%7B%22auth%22%3A%22none%22%7D" width="320" height="380" frameborder="0" scrolling="no"></iframe>
+</div>
+
 </body>
 </html>
