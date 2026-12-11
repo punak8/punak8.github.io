@@ -257,15 +257,20 @@
 
         <!-- داشبورد اصلی -->
         <div id="dashboard" class="hidden">
-            <div class="header-bar">
+                     <div class="header-bar">
                 <div>
                     <h2 id="user-display-title" style="margin: 0 0 4px 0; font-size: 1.2rem;">داشبورد</h2>
                     <span id="user-role-badge" class="badge"></span>
                 </div>
-                <div style="width: auto;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <!-- ساعت زنده داخل پنل -->
+                    <div class="live-panel-clock" style="direction: ltr; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 14px; border-radius: 20px; color: #1e293b; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>--:--:--</span> 🕒
+                    </div>
                     <button class="outline" style="padding: 8px 16px; font-size: 0.85rem;" onclick="handleLogout()">خروج از حساب</button>
                 </div>
             </div>
+
 
             <!-- بخش تغییر رمز عبور -->
             <details id="password-details" class="password-section">
@@ -892,15 +897,23 @@ const dash=$('dashboard');function sync(){const visible=state();card.hidden=!vis
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});setInterval(sync,700);sync();
 })();
     // ساعت دیجیتال زنده
+// ساعت دیجیتال زنده (صفحه ورود + داخل پنل‌ها)
 function updateClock() {
-    const clockEl = document.getElementById('live-clock');
-    if (clockEl) {
-        const now = new Date();
-        clockEl.textContent = now.toLocaleTimeString('fa-IR');
-    }
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('fa-IR');
+    
+    // ساعت صفحه ورود
+    const loginClock = document.getElementById('live-clock');
+    if (loginClock) loginClock.textContent = timeStr;
+
+    // ساعت داخل پنل‌ها
+    document.querySelectorAll('.live-panel-clock span').forEach(el => {
+        el.textContent = timeStr;
+    });
 }
 setInterval(updateClock, 1000);
 updateClock();
+
 
 </script>
 </body>
