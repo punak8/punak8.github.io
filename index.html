@@ -509,44 +509,68 @@
             setupUserSession(data.user);
         }
 
-        async function setupUserSession(user) {
-            const identity = getSessionIdentity(user.email);
-            if (!identity) {
-                alert("حساب واردشده الگوی نقش معتبر سامانه را ندارد.");
-                return;
-            }
-            currentUser = user;
-            isAdmin = identity.role === "admin";
-            if (typeof window.updatePdfArchive === "function") window.updatePdfArchive({ db, currentUser, isAdmin });
+       async function setupUserSession(user) {
+    const identity = getSessionIdentity(user.email);
+    if (!identity) {
+        alert("حساب واردشده الگوی نقش معتبر سامانه را ندارد.");
+        return;
+    }
+    currentUser = user;
+    isAdmin = identity.role === "admin";
+    if (typeof window.updatePdfArchive === "function") window.updatePdfArchive({ db, currentUser, isAdmin });
 
-            document.getElementById("login-card").classList.add("hidden");
-            document.getElementById("dashboard").classList.remove("hidden");
-            if (typeof window.updatePdfArchive === "function") window.updatePdfArchive({ db, currentUser, isAdmin });
+    const loginCard = document.getElementById("login-card");
+    const dashboard = document.getElementById("dashboard");
+    if (loginCard) loginCard.classList.add("hidden");
+    if (dashboard) dashboard.classList.remove("hidden");
 
-            const roleBadge = document.getElementById("user-role-badge");
-            const title = document.getElementById("user-display-title");
-            const roleLabels = {
-                owner: { title: "واحد "+identity.unit+" - مالک ساکن", badge: "مالک ساکن" },
-                tenant: { title: "واحد "+identity.unit+" - مستأجر", badge: "مستأجر" },
-                nonResidentOwner: { title: "واحد "+identity.unit+" - مالک غیرساکن", badge: "مالک غیرساکن" },
-                unitResident: { title: "واحد "+identity.unit, badge: "ساکن عمومی واحد "+identity.unit }
-            };
-            if (isAdmin) {
-                title.textContent = "پنل مدیریت ساختمان";
-                roleBadge.textContent = "مدیر ساختمان";
-                roleBadge.className = "badge badge-paid";
-                document.getElementById("admin-create-charge").classList.remove("hidden");
-            } else {
-                const label = roleLabels[identity.role];
-                title.textContent = label.title;
+    if (typeof window.updatePdfArchive === "function") window.updatePdfArchive({ db, currentUser, isAdmin });
+
+    const roleBadge = document.getElementById("user-role-badge");
+    const title = document.getElementById("user-display-title");
+    
+    const roleLabels = {
+        owner: { title: "واحد "+identity.unit+" - مالک ساکن", badge: "مالک ساکن" },
+        tenant: { title: "واحد "+identity.unit+" - مستأجر", badge: "مستأجر" },
+        nonResidentOwner: { title: "واحد "+identity.unit+" - مالک غیرساکن", badge: "مالک غیرساکن" },
+        unitResident: { title: "واحد "+identity.unit, badge: "ساکن عمومی واحد "+identity.unit }
+    };
+
+    if (title) {
+        if (isAdmin) {
+            title.textContent = "پنل مدیریت ساختمان";
+        } else {
+            const label = roleLabels[identity.role];
+            if (label) title.textContent = label.title;
+        }
+    }
+
+    if (roleBadge) {
+        if (isAdmin) {
+            roleBadge.textContent = "مدیر ساختمان";
+            roleBadge.className = "badge badge-paid";
+        } else {
+            const label = roleLabels[identity.role];
+            if (label) {
                 roleBadge.textContent = label.badge;
                 roleBadge.className = "badge";
                 roleBadge.style.background = "#e0e7ff";
                 roleBadge.style.color = "#3730a3";
-                document.getElementById("admin-create-charge").classList.add("hidden");
             }
-            loadCharges();
         }
+    }
+
+    const adminCreateCharge = document.getElementById("admin-create-charge");
+    if (adminCreateCharge) {
+        if (isAdmin) {
+            adminCreateCharge.classList.remove("hidden");
+        } else {
+            adminCreateCharge.classList.add("hidden");
+        }
+    }
+
+    loadCharges();
+}
 
         async function handleChangePassword() {
             const currentPassword = document.getElementById("current-password").value;
