@@ -1043,6 +1043,22 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
+function runQuickCalc() {
+    const input = document.getElementById('quick-calc-input');
+    const resBox = document.getElementById('quick-calc-result');
+    try {
+        // تبدیل ضرب و تقسیم کیبورد و محاسبه امن
+        let expr = input.value.replace(/×/g, '*').replace(/÷/g, '/');
+        let res = Function('"use strict"; return (' + expr.replace(/[^0-9+\-*/().]/g, '') + ')')();
+        resBox.innerText = '= ' + Number(res).toLocaleString('fa-IR');
+    } catch (e) {
+        resBox.innerText = 'عبارت نامعتبر است';
+    }
+}
+
+
+
+    
 
 </script>
 
@@ -1059,7 +1075,13 @@ updateClock();
             <span>ماشین‌حساب</span>
             <span onclick="document.getElementById('ready-calc').style.display='none'" style="cursor: pointer; font-weight: bold;">✕</span>
         </div>
-        <iframe src="https://web2.0calc.com/widgets/horizontal/?options=%7B%22auth%22%3A%22none%22%7D" width="320" height="380" frameborder="0" scrolling="no"></iframe>
+       <div style="padding: 14px; width: 260px; background: #ffffff;">
+    <input type="text" id="quick-calc-input" placeholder="مثال: 5200000 / 12" 
+           onkeydown="if(event.key==='Enter') runQuickCalc();"
+           style="width: 100%; box-sizing: border-box; padding: 10px; font-size: 1rem; border: 1.5px solid #cbd5e1; border-radius: 8px; text-align: left; direction: ltr; font-family: monospace; outline: none;">
+    <div id="quick-calc-result" style="margin-top: 10px; font-size: 1.1rem; font-weight: bold; color: #16a34a; text-align: right; min-height: 24px; direction: ltr;"></div>
+</div>
+
     </div>
 
     
