@@ -905,6 +905,89 @@
             }
         }
 
+        async function hardResetAllData() {
+    // ۱. بررسی دسترسی: فقط ادمین اجازه دارد
+    if (!isAdmin) {
+        alert("خطای دسترسی: فقط مدیر ساختمان مجاز به بازنشانی کامل سامانه است.");
+        return;
+    }
+
+    // مرحله اول تایید
+    const step1 = confirm(
+        "⚠️ هشدار بسیار مهم (صفر کیلومتر کردن سامانه):\n\n" +
+        "با این کار:\n" +
+        "• تمام صورتحساب‌های شارژ ثبت‌شده حذف می‌شوند.\n" +
+        "• تمام رسیدها و فیش‌های ارسالی اهالی از دیتابیس و حافظه ابری پاک می‌شوند.\n" +
+        "• تمام گزارش‌های PDF آرشیو مالی حذف می‌گردند.\n\n" +
+        "آیا کاملاً مطمئن هستید؟"
+    );
+    if (!step1) return;
+
+    // مرحله دوم تایید (جهت جلوگیری از کلیک تصادفی)
+    const step2 = prompt("برای تایید نهایی و پاک‌سازی کامل سامانه، عبارت زیر را دقیقاً تایپ کنید:\nحذف کامل");
+    if (step2 !== "حذف کامل") {
+        alert("عملیات لغو شد. عبارت وارد شده صحیح نبود.");
+        return;
+    }
+
+    const resetBtn = document.querySelector("button[onclick='hardResetAllData()']");
+    if (resetBtn) {
+        resetBtn.disabled = true;
+        resetBtn.innerText = "⏳ در حال پاک‌سازی کامل...";
+    }
+
+    try {
+        // ۱. پاک‌سازی جدول charge_hides (ردیف‌های پنهان‌شده)
+        const { error: hideErr } = await db.from("charge_hides").delete().neq("charge_id", "00000000-0000-0000-0000-000000000000");
+        if (hideErr) console.warn("خطا یا عدم وجود رکورد در charge_hides:", hideErr);
+
+        // ۲. پاک‌سازی فایل‌های رسید از Storage (باکت receipts)
+        try {
+            const { data: receiptFiles, error: listReceiptErr } = await db.storage.from("receipts").list("", { limit: 1000 });
+            if (!listReceiptErr && receiptFiles && receiptFiles.length > 0) {
+                const filesToRemove = receiptFiles.map(f => f.name);
+                await db.storage.from("receipts").remove(filesToRemove);
+            }
+        } catch (e) {
+            console.warn("خطا در تخلیه باکت رسیدها:", e);
+        }
+
+        // ۳. پاک‌سازی فایل‌های گزارش مالی از Storage (باکت poonak-financial-pdfs)
+        try {
+            const { data: pdfFiles, error: listPdfErr } = await db.storage.from("poonak-financial-pdfs").list("", { limit: 1000 });
+            if (!listPdfErr && pdfFiles && pdfFiles.length > 0) {
+                const pdfsToRemove = pdfFiles.map(f => f.name);
+                await db.storage.from("poonak-financial-pdfs").remove(pdfsToRemove);
+            }
+        } catch (e) {
+            console.warn("خطا در تخلیه باکت PDFها:", e);
+        }
+
+        // ۴. پاک‌سازی جدول charges (صورتحساب‌ها)
+        const { error: chargeErr } = await db.from("charges").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+        if (chargeErr) throw chargeErr;
+
+        alert("✅ سامانه با موفقیت صفر کیلومتر شد و تمام داده‌ها و فایل‌ها پاک گردیدند.");
+
+        // به‌روزرسانی بخش‌های صفحه
+        if (typeof loadCharges === "function") await loadCharges();
+        if (typeof window.updatePdfArchive === "function") {
+            window.updatePdfArchive({ db, currentUser, isAdmin });
+        }
+        location.reload();
+
+    } catch (err) {
+        console.error("خطا در ریست سامانه:", err);
+        alert("خطا در پاک‌سازی اطلاعات: " + (err.message || JSON.stringify(err)));
+    } finally {
+        if (resetBtn) {
+            resetBtn.disabled = false;
+            resetBtn.innerText = "🗑️ پاک‌سازی کامل سامانه";
+        }
+    }
+}
+
+
         async function confirmPayment(chargeId) {
             if (!confirm("آیا دریافت وجه این صورتحساب را تأیید می‌کنید؟")) return;
 
