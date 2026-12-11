@@ -308,8 +308,69 @@
             </div>
 
             <!-- آرشیو گزارش‌های PDF مدیر -->
-            <style>#pdf-archive-card{direction:rtl;text-align:right;margin:18px 0;padding:18px;border:1px solid #d7dce2;border-radius:12px;background:#fff;color:#202833}#pdf-archive-card input,#pdf-archive-card button{font:inherit;padding:8px;margin:5px}#pdf-items{padding:0;list-style:none}#pdf-items li{display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee}.pdf-status{min-height:1.5em}#pdf-admin-controls{display:none}</style>
-<section id="pdf-archive-card" class="card" hidden aria-label="آرشیو فایل‌های PDF"><h2>آرشیو گزارش‌های PDF</h2><p>عنوان آزاد برای ماهانه، فصلی یا هر بازهٔ دلخواه</p><div id="pdf-admin-controls"><label>فیلد عنوان گزارش <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی پاییز ۱۴۰۵"></label><label>فایل PDF <input id="pdf-file" type="file" accept="application/pdf,.pdf"></label><button id="pdf-upload" type="button">بارگذاری گزارش PDF</button></div><button id="pdf-refresh" type="button">بارگذاری دوبارهٔ فهرست</button><p id="pdf-status" class="pdf-status" role="status" aria-live="polite"></p><ul id="pdf-items"></ul></section>
+            <style>
+                #pdf-archive-card {
+                    direction: rtl;
+                    text-align: right;
+                    margin: 18px 0;
+                    padding: 18px;
+                    border: 1px solid #d7dce2;
+                    border-radius: 12px;
+                    background: #fff;
+                    color: #202833;
+                }
+                #pdf-archive-card input { font: inherit; padding: 8px; margin: 5px; }
+                #pdf-archive-card button {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: auto;
+                    max-width: fit-content;
+                    padding: 8px 16px;
+                    margin: 5px;
+                    border: 0;
+                    border-radius: 8px;
+                    background: var(--primary);
+                    color: #fff;
+                    font: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    line-height: 1.5;
+                    cursor: pointer;
+                    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.18);
+                    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+                }
+                #pdf-archive-card button:hover {
+                    background: var(--primary-hover);
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 8px rgba(37, 99, 235, 0.24);
+                }
+                #pdf-archive-card button:active { transform: translateY(0); }
+                #pdf-archive-card button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+                #pdf-admin-controls { display: none; }
+                #pdf-admin-controls label { margin: 8px 0; }
+                #pdf-items { padding: 0; list-style: none; }
+                #pdf-items li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1px solid #eee; }
+                #pdf-items li span { overflow-wrap: anywhere; }
+                .pdf-status { min-height: 1.5em; }
+                @media (max-width: 480px) {
+                    #pdf-items li { align-items: flex-start; flex-wrap: wrap; }
+                }
+            </style>
+            <section id="pdf-archive-card" class="card" hidden aria-label="آرشیو فایل‌های PDF">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+                    <h2 style="margin:0;">آرشیو گزارش‌های PDF</h2>
+                    <button id="pdf-refresh" type="button">بروزرسانی لیست</button>
+                </div>
+                <div id="pdf-admin-controls">
+                    <p style="margin:4px 0 10px; color:#555; font-size:0.9rem;">عنوان آزاد برای ماهانه، فصلی یا هر بازهٔ دلخواه</p>
+                    <label>فیلد عنوان گزارش <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی پاییز ۱۴۰۵"></label>
+                    <label>فایل PDF <input id="pdf-file" type="file" accept="application/pdf,.pdf"></label>
+                    <button id="pdf-upload" type="button">بارگذاری گزارش PDF</button>
+                </div>
+                <p id="pdf-status" class="pdf-status" role="status" aria-live="polite"></p>
+                <ul id="pdf-items"></ul>
+            </section>
 
             <!-- لیست شارژها -->
             <div class="card">
@@ -327,8 +388,8 @@
 
     <script>
         // تنظیمات اتصال
-        const SUPABASE_URL = "https://virkprhykbvcawaryrvp.supabase.co";
-        const SUPABASE_KEY = "sb_publishable_V3f8YRCSNQNhH7yrFhaLCA_c-lm6Flj";
+         const SUPABASE_URL = "https://virkprhykbvcawaryrvp.supabase.co";
+         const SUPABASE_KEY = "sb_publishable_V3f8YRCSNQNhH7yrFhaLCA_c-lm6Flj";
         // Deployment requires the public anon/publishable key; never put a service-role key here.
         let db = null;
         if (SUPABASE_KEY) {
