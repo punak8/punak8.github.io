@@ -63,14 +63,48 @@
         }
 
         /* کارت ورود شکیل */
+             /* کارت ورود دوطرفه */
         #login-card {
             max-width: 420px;
-            margin: 60px auto 0;
-            padding: 36px 32px;
+            margin: 40px auto 0;
+            padding: 0;
             border-radius: 20px;
             box-shadow: var(--shadow-lg);
-            border-top: 4px solid var(--primary);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
         }
+
+        .login-image-side {
+            display: none;
+            flex: 1;
+            background: #0f172a url('building.webp') no-repeat center center;
+            background-size: cover;
+            min-height: 480px;
+        }
+
+        .login-form-side {
+            padding: 36px 28px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* در کامپیوتر و صفحات عریض */
+        @media (min-width: 768px) {
+            #login-card {
+                max-width: 760px;
+                flex-direction: row-reverse;
+            }
+            .login-image-side {
+                display: block;
+            }
+            .login-form-side {
+                flex: 1.1;
+            }
+        }
+
 
         h1 { 
             margin-top: 0; 
@@ -237,6 +271,11 @@
         <!-- کارت لاگین اختصاصی پونک ۸ -->
         <div id="login-card" class="card">
 
+            <!-- این دو خط جدید اضافه می‌شود: -->
+            <div class="login-image-side"></div>
+            <div class="login-form-side">
+
+
                         <!-- هدر افقی: راست لوگو | وسط عنوان | چپ ساعت -->
                        <!-- هدر افقی تراز شده بدون لرزش ثانیه -->
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
@@ -289,7 +328,7 @@
 
             <button type="button" id="btn-login-submit" onclick="handleLogin()" style="width: 100%; padding: 11px; font-size: 0.95rem; font-weight: bold; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer;">ورود به حساب</button>
         </div>
-
+         </div>
         
         <!-- داشبورد اصلی -->
         <div id="dashboard" class="hidden">
