@@ -138,6 +138,24 @@
 }
 
 
+        /* حالت پایه (موبایل و صفحات کوچک) */
+        #login-card {
+            display: flex;
+            flex-direction: column; /* عکس در بالا، فرم در پایین */
+            overflow: hidden;
+        }
+
+        .login-image-side {
+            display: block;
+            width: 100%;
+            height: 180px; /* ارتفاع عکس در موبایل */
+            flex-shrink: 0;
+        }
+
+        .login-form-side {
+            width: 100%;
+            padding: 24px 18px;
+        }
 
         /* در کامپیوتر و صفحات عریض */
         @media (min-width: 768px) {
@@ -146,16 +164,17 @@
                 flex-direction: row-reverse;
             }
             .login-image-side {
-                display: block;
+                width: auto;
+                height: auto;
                 flex: 0 0 350px;
             }
-           .login-form-side {
-       flex: 1;
-       min-width: 0;
-       padding: 30px 18px 30px 24px;
+            .login-form-side {
+                flex: 1;
+                min-width: 0;
+                padding: 30px 18px 30px 24px;
+            }
         }
 
-        }
 
 
         h1 { 
