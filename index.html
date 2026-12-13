@@ -63,40 +63,33 @@
         /* کارت ورود شکیل */
              /* کارت ورود دوطرفه */
                /* کارت ورود دوطرفه */
-        /* --- طرح مدرن کارت ورود (شیشه‌ای / گلس‌مورفیسم) --- */
         #login-card {
-            max-width: 440px;
-            margin: 35px auto 0;
+            max-width: 420px;
+            margin: 40px auto 0;
             padding: 0;
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(226, 232, 240, 0.9);
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            /* پس‌زمینه ساختمان همراه با لایه گرادینت تیره ملایم برای خوانایی عالی */
-            background: linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.85) 100%), 
-                        url('building.webp') no-repeat center center;
-            background-size: cover;
-            position: relative;
+            background: var(--card-bg);
         }
 
-        /* ستون مجزا در این طرح نیاز نیست و محو می‌شود تا فرم تمام‌کارت را پوشش دهد */
         .login-image-side {
-            display: none !important;
+            display: none;
+            flex: 1;
+            background: #0f172a url('building.webp') no-repeat center center;
+            background-size: cover;
+            min-height: 480px;
         }
 
-        .login-form-side {
-            width: 100%;
-            padding: 32px 24px 28px;
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid rgba(255, 255, 255, 0.6);
-            box-sizing: border-box;
-        }
-
-        
+  .login-form-side {
+    background: linear-gradient(145deg, #fbf9f5 0%, #f1eae0 100%);
+    padding: 36px 28px;
+    width: 100%;
+    box-sizing: border-box;
+}
         /* دکمه‌های تماس زیر فرم ورود */
 .login-contact-links {
     display: flex;
@@ -152,13 +145,11 @@
             overflow: hidden;
         }
 
-              .login-image-side {
+        .login-image-side {
             display: block;
             width: 100%;
-            height: 200px;
+            height: 180px; /* ارتفاع عکس در موبایل */
             flex-shrink: 0;
-            background: #0f172a url('building.webp') no-repeat center center;
-            background-size: cover;
         }
 
         .login-form-side {
@@ -167,28 +158,22 @@
         }
 
         /* در کامپیوتر و صفحات عریض */
-               @media (min-width: 768px) {
+        @media (min-width: 768px) {
             #login-card {
                 max-width: 680px;
                 flex-direction: row-reverse;
             }
-
-                        .login-image-side {
-                display: block;
+            .login-image-side {
                 width: auto;
-                min-height: 440px;
-                flex: 0 0 320px;
-                background-size: cover;
+                height: auto;
+                flex: 0 0 350px;
             }
-
-
             .login-form-side {
                 flex: 1;
                 min-width: 0;
                 padding: 30px 18px 30px 24px;
             }
         }
-
 
 
 
