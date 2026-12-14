@@ -60,120 +60,115 @@
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* کارت ورود شکیل */
-             /* کارت ورود دوطرفه */
-               /* کارت ورود دوطرفه */
+      
+                  /* ================================================= */
+        /* ساختار یکپارچه کارت ورود (موبایل و دسکتاپ)        */
+        /* ================================================= */
+
+        /* ۱. حالت پایه: موبایل و صفحات کوچک */
         #login-card {
             max-width: 420px;
-            margin: 40px auto 0;
+            margin: 30px auto 0;
             padding: 0;
             border-radius: 20px;
             box-shadow: var(--shadow-lg);
             border: 1px solid rgba(226, 232, 240, 0.9);
             overflow: hidden;
             display: flex;
-            flex-direction: column;
+            flex-direction: column; /* عکس در بالا، فرم در پایین */
             background: var(--card-bg);
         }
 
-        .login-image-side {
-            display: none;
-            flex: 1;
-            background: #0f172a url('building.webp') no-repeat center center;
-            background-size: cover;
-            min-height: 480px;
-        }
-
-  .login-form-side {
-    background: linear-gradient(145deg, #fbf9f5 0%, #f1eae0 100%);
-    padding: 36px 28px;
-    width: 100%;
-    box-sizing: border-box;
-}
-        /* دکمه‌های تماس زیر فرم ورود */
-.login-contact-links {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px dashed #e2e8f0;
-}
-
-.contact-btn {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 9px 12px;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-
-/* رنگ دکمه واتساپ */
-.whatsapp-btn {
-    background-color: #e8f8ef;
-    color: #128c7e;
-    border: 1px solid #c3edd2;
-}
-.whatsapp-btn:hover {
-    background-color: #25d366;
-    color: #ffffff;
-    border-color: #25d366;
-}
-
-/* رنگ دکمه ایمیل */
-.email-btn {
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-}
-.email-btn:hover {
-    background-color: #1e293b;
-    color: #ffffff;
-    border-color: #1e293b;
-}
-
-
-        /* حالت پایه (موبایل و صفحات کوچک) */
-        #login-card {
-            display: flex;
-            flex-direction: column; /* عکس در بالا، فرم در پایین */
-            overflow: hidden;
-        }
-
+        /* عکس ساختمان در موبایل */
         .login-image-side {
             display: block;
             width: 100%;
-            height: 180px; /* ارتفاع عکس در موبایل */
+            height: 180px;
             flex-shrink: 0;
+            background: #0f172a url('building.webp') no-repeat center center;
+            background-size: cover;
         }
 
+        /* فرم لاگین در موبایل */
         .login-form-side {
             width: 100%;
-            padding: 24px 18px;
+            box-sizing: border-box;
+            background: linear-gradient(145deg, #fbf9f5 0%, #f1eae0 100%);
+            padding: 24px 20px;
         }
 
-        /* در کامپیوتر و صفحات عریض */
+        /* دکمه‌های تماس (واتساپ و ایمیل) زیر فرم ورود */
+        .login-contact-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .contact-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        /* دکمه واتساپ */
+        .whatsapp-btn {
+            background-color: #e8f8ef;
+            color: #128c7e;
+            border: 1px solid #c3edd2;
+        }
+        .whatsapp-btn:hover {
+            background-color: #25d366;
+            color: #ffffff;
+            border-color: #25d366;
+        }
+
+        /* دکمه ایمیل */
+        .email-btn {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+        .email-btn:hover {
+            background-color: #1e293b;
+            color: #ffffff;
+            border-color: #1e293b;
+        }
+
+        /* ۲. در کامپیوتر و صفحات عریض (دسکتاپ) */
         @media (min-width: 768px) {
             #login-card {
-                max-width: 680px;
-                flex-direction: row-reverse;
+                max-width: 760px;
+                flex-direction: row-reverse; /* قرارگیری در کنار هم */
             }
+
             .login-image-side {
                 width: auto;
                 height: auto;
-                flex: 0 0 350px;
+                flex: 0 0 360px;
+                min-height: 440px;
             }
+
             .login-form-side {
                 flex: 1;
                 min-width: 0;
-                padding: 30px 18px 30px 24px;
+                padding: 34px 28px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
             }
         }
+  
+      
 
 
 
