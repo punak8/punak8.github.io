@@ -75,17 +75,18 @@
             background: var(--card-bg);
         }
 
-        /* عکس ساختمان در موبایل: کادر عریض‌تر با نمای بیشتر */
+               /* عکس ساختمان در موبایل */
         .login-image-side {
             display: block;
             width: 100%;
             height: auto;
-            aspect-ratio: 16 / 10;
-            min-height: 220px;
+            aspect-ratio: 4 / 3; /* کادر کمی بلندتر می‌شود و طبقات بیشتری جا می‌گیرند */
+            min-height: 240px;
             flex-shrink: 0;
-            background: #0f172a url('building.webp') no-repeat center top; /* تغییر به top */
+            background: #0f172a url('building.webp') no-repeat center 0%;
             background-size: cover;
         }
+
         /* فرم لاگین در موبایل */
         .login-form-side {
             width: 100%;
