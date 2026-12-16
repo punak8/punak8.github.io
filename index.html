@@ -1229,11 +1229,13 @@ new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class
     // ساعت دیجیتال زنده
 
 // ۱. راه‌اندازی ساعت زنده (ثابت و بدون لرزش)
+
+    // ۱. راه‌اندازی ساعت زنده با اعداد فارسی
 function startLiveClocks() {
     function tick() {
         const now = new Date();
-        // استفاده از لوکال انگلیسی برای تضمین عرض ثابت ارقام و دونقطه
-        const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+        // استفاده از لوکال فارسی
+        const timeStr = now.toLocaleTimeString('fa-IR', { hour12: false });
         
         const loginClock = document.getElementById('live-clock');
         if (loginClock) loginClock.textContent = timeStr;
@@ -1245,7 +1247,6 @@ function startLiveClocks() {
     setInterval(tick, 1000);
 }
 
-    
 // ۲. نمایش و مخفی‌سازی رمز عبور
 function togglePasswordVisibility() {
     const passInput = document.getElementById('login-pass');
