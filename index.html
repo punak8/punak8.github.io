@@ -1227,22 +1227,6 @@ const dash=$('dashboard');function sync(){const visible=state();card.hidden=!vis
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});setInterval(sync,700);sync();
 })();
     // ساعت دیجیتال زنده
-// ساعت دیجیتال زنده (صفحه ورود + داخل پنل‌ها)
-function updateClock() {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString('fa-IR');
-    
-    // ساعت صفحه ورود
-    const loginClock = document.getElementById('live-clock');
-    if (loginClock) loginClock.textContent = timeStr;
-
-    // ساعت داخل پنل‌ها
-    document.querySelectorAll('.live-panel-clock span').forEach(el => {
-        el.textContent = timeStr;
-    });
-}
-setInterval(updateClock, 1000);
-updateClock();
 
 // ۱. راه‌اندازی ساعت زنده (ثابت و بدون لرزش)
 function startLiveClocks() {
