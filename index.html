@@ -1226,26 +1226,7 @@ $('pdf-refresh').addEventListener('click',refresh);$('pdf-upload').addEventListe
 const dash=$('dashboard');function sync(){const visible=state();card.hidden=!visible;$('pdf-admin-controls').style.display=visible&&appState.isAdmin?'block':'none';if(visible){if(!card.dataset.epoch||card.dataset.epoch!==String(epoch)){card.dataset.epoch=String(epoch);refresh()}}else{epoch++;card.dataset.epoch='';$('pdf-items').replaceChildren();$('pdf-title').value='';$('pdf-file').value='';status('')}}
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});setInterval(sync,700);sync();
 })();
-    // ساعت دیجیتال زنده
 
-// ۱. راه‌اندازی ساعت زنده (ثابت و بدون لرزش)
-
-    // ۱. راه‌اندازی ساعت زنده با اعداد فارسی
-function startLiveClocks() {
-    function tick() {
-        const now = new Date();
-        // استفاده از لوکال فارسی
-        const timeStr = now.toLocaleTimeString('fa-IR', { hour12: false });
-        
-        const loginClock = document.getElementById('live-clock');
-        if (loginClock) loginClock.textContent = timeStr;
-        
-        const panelClocks = document.querySelectorAll('.live-panel-clock span');
-        panelClocks.forEach(el => el.textContent = timeStr);
-    }
-    tick();
-    setInterval(tick, 1000);
-}
 
 // ۲. نمایش و مخفی‌سازی رمز عبور
 function togglePasswordVisibility() {
@@ -1263,7 +1244,7 @@ function togglePasswordVisibility() {
 
 // ۳. پشتیبانی از کلید Enter و بازیابی کاربر به خاطر سپرده شده
 document.addEventListener('DOMContentLoaded', () => {
-    startLiveClocks();
+
 
     const userInput = document.getElementById('login-user');
     const passInput = document.getElementById('login-pass');
