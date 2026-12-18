@@ -1267,9 +1267,131 @@ function keyFor(title, ext){
 }
 
 function clean(t){return t.replace(/[\\/:*?"<>|]+/g,'_').trim().slice(0,100)||'report'}
-async function refresh(){const my=epoch;if(!state())return;status('در حال دریافت فهرست…');$('pdf-items').replaceChildren();try{let all=[],offset=0;while(true){const r=await appState.db.storage.from(BUCKET).list('',{limit:100,offset,sortBy:{column:'name',order:'desc'}});if(r.error)throw r.error;const batch=r.data||[];all.push(...batch);if(batch.length<100)break;offset+=batch.length}if(my!==epoch||!state())return;for(const obj of all){const title=titleFromKey(obj.name);if(title===null)continue;const li=document.createElement('li'),label=document.createElement('span'),btn=document.createElement('button');label.textContent=title;btn.type='button';btn.textContent='دانلود';btn.onclick=()=>download(obj.name,title,my);li.append(label,btn);$('pdf-items').append(li)}status(all.length?'':'هنوز گزارشی ثبت نشده است.')}catch(e){if(my===epoch)status('خطا در دریافت فهرست؛ اتصال و مجوزها را بررسی و دوباره تلاش کنید.')}}
-async function download(name,title,my){if(!state()||my!==epoch)return;status('در حال آماده‌سازی دانلود…');try{const r=await appState.db.storage.from(BUCKET).download(name);if(r.error)throw r.error;if(!state()||my!==epoch)return;const u=URL.createObjectURL(r.data),a=document.createElement('a');a.href=u;a.download=clean(title)+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);status('دانلود آغاز شد.')}catch(e){if(my===epoch)status('دانلود انجام نشد؛ دوباره تلاش کنید.')}}
-async function upload(){if(busy||!state()||!appState.isAdmin)return;const title=$('pdf-title').value.trim(),file=$('pdf-file').files[0];if(!title||!file){status('عنوان و فایل را وارد کنید.');return}if(!file.name.toLowerCase().endsWith('.pdf')||file.size>MAX||file.size===0){status('فقط PDF تا سقف ۱۰ مگابایت پذیرفته می‌شود.');return}busy=true;$('pdf-upload').disabled=true;const my=epoch;try{const sig=new Uint8Array(await file.slice(0,5).arrayBuffer());if(String.fromCharCode(...sig)!=='%PDF-'||!state()||my!==epoch||!appState.isAdmin)throw Error('invalid');const key=keyFor(title);const r=await appState.db.storage.from(BUCKET).upload(key,file,{contentType:'application/pdf',upsert:false});if(r.error)throw r.error;if(!state()||my!==epoch)return;$('pdf-title').value='';$('pdf-file').value='';status('گزارش بارگذاری شد.');await refresh()}catch(e){console.error('PDF upload failed:',e);const detail=e?.message||e?.error_description||(()=>{try{return JSON.stringify(e)}catch(_){return String(e)}})()||'خطای نامشخص';if(my===epoch)status('بارگذاری ناموفق بود: '+detail)}finally{busy=false;$('pdf-upload').disabled=false}}
+async function refresh(){
+  const my=epoch;
+  if(!state())return;
+  status('در حال دریافت فهرست…');
+  $('pdf-items').replaceChildren();
+  try{
+    let all=[],offset=0;
+    while(true){
+      const r=await appState.db.storage.from(BUCKET).list('',{limit:100,offset,sortBy:{column:'name',order:'desc'}});
+      if(r.error)throw r.error;
+      const batch=r.data||[];
+      all.push(...batch);
+      if(batch.length<100)break;
+      offset+=batch.length
+    }
+    if(my!==epoch||!state())return;
+    for(const obj of all){
+      const meta=titleFromKey(obj.name);
+      if(meta===null)continue;
+      const li=document.createElement('li'),
+            label=document.createElement('span'),
+            btn=document.createElement('button');
+      label.textContent=meta.title + ' (' + meta.ext.toUpperCase() + ')';
+      btn.type='button';
+      btn.textContent='دانلود';
+      btn.onclick=()=>download(obj.name, meta.title, meta.ext, my);
+      li.append(label,btn);
+      $('pdf-items').append(li)
+    }
+    status(all.length?'':'هنوز سندی ثبت نشده است.')
+  }catch(e){
+    if(my===epoch)status('خطا در دریافت فهرست؛ اتصال و مجوزها را بررسی و دوباره تلاش کنید.')
+  }
+}
+
+async function download(name,title,ext,my){
+  if(!state()||my!==epoch)return;
+  status('در حال آماده‌سازی دانلود…');
+  try{
+    const r=await appState.db.storage.from(BUCKET).download(name);
+    if(r.error)throw r.error;
+    if(!state()||my!==epoch)return;
+    const u=URL.createObjectURL(r.data),
+          a=document.createElement('a');
+    a.href=u;
+    a.download=clean(title)+'.' + ext;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);
+    status('دانلود آغاز شد.')
+  }catch(e){
+    if(my===epoch)status('دانلود انجام نشد؛ دوباره تلاش کنید.')
+  }
+}
+
+async function upload(){
+  if(busy||!state()||!appState.isAdmin)return;
+  const title=$('pdf-title').value.trim(),file=$('pdf-file').files[0];
+  if(!title||!file){status('عنوان و فایل را وارد کنید.');return}
+
+  const allowedExts=['pdf','doc','docx','xls','xlsx','ppt','pptx','jpg','jpeg','png','bmp'];
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  
+  if(!allowedExts.includes(ext) || file.size>MAX || file.size===0){
+    status('فرمت نامعتبر است یا حجم فایل بیشتر از ۱۰ مگابایت می‌باشد.');return
+  }
+  
+  busy=true;
+  $('pdf-upload').disabled=true;
+  const my=epoch;
+  try{
+    if(!state()||my!==epoch||!appState.isAdmin)throw Error('invalid');
+    const key=keyFor(title, ext);
+    const r=await appState.db.storage.from(BUCKET).upload(key,file,{upsert:false});
+    if(r.error)throw r.error;
+    if(!state()||my!==epoch)return;
+    $('pdf-title').value='';
+    $('pdf-file').value='';
+    status('سند با موفقیت بارگذاری شد.');
+    await refresh()
+  }catch(e){
+    console.error('Upload failed:',e);
+    const detail=e?.message||e?.error_description||(()=>{try{return JSON.stringify(e)}catch(_){return String(e)}})()||'خطای نامشخص';
+    if(my===epoch)status('بارگذاری ناموفق بود: '+detail)
+  }finally{
+    busy=false;
+    $('pdf-upload').disabled=false
+  }
+}
+async function upload(){
+  if(busy||!state()||!appState.isAdmin)return;
+  const title=$('pdf-title').value.trim(),file=$('pdf-file').files[0];
+  if(!title||!file){status('عنوان و فایل را وارد کنید.');return}
+
+  const allowedExts=['pdf','doc','docx','xls','xlsx','ppt','pptx','jpg','jpeg','png','bmp'];
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  
+  if(!allowedExts.includes(ext) || file.size>MAX || file.size===0){
+    status('فرمت نامعتبر است یا حجم فایل بیشتر از ۱۰ مگابایت می‌باشد.');return
+  }
+  
+  busy=true;
+  $('pdf-upload').disabled=true;
+  const my=epoch;
+  try{
+    if(!state()||my!==epoch||!appState.isAdmin)throw Error('invalid');
+    const key=keyFor(title, ext);
+    const r=await appState.db.storage.from(BUCKET).upload(key,file,{upsert:false});
+    if(r.error)throw r.error;
+    if(!state()||my!==epoch)return;
+    $('pdf-title').value='';
+    $('pdf-file').value='';
+    status('سند با موفقیت بارگذاری شد.');
+    await refresh()
+  }catch(e){
+    console.error('Upload failed:',e);
+    const detail=e?.message||e?.error_description||(()=>{try{return JSON.stringify(e)}catch(_){return String(e)}})()||'خطای نامشخص';
+    if(my===epoch)status('بارگذاری ناموفق بود: '+detail)
+  }finally{
+    busy=false;
+    $('pdf-upload').disabled=false
+  }
+}
+
 $('pdf-refresh').addEventListener('click',refresh);$('pdf-upload').addEventListener('click',upload);
 const dash=$('dashboard');function sync(){const visible=state();card.hidden=!visible;$('pdf-admin-controls').style.display=visible&&appState.isAdmin?'block':'none';if(visible){if(!card.dataset.epoch||card.dataset.epoch!==String(epoch)){card.dataset.epoch=String(epoch);refresh()}}else{epoch++;card.dataset.epoch='';$('pdf-items').replaceChildren();$('pdf-title').value='';$('pdf-file').value='';status('')}}
 new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});setInterval(sync,700);sync();
