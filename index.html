@@ -75,8 +75,7 @@
             flex-direction: column;
             background: #fbf9f5; /* رنگ تک‌رنگ شیری برای کل کارت */
         }
-
-             /* ۲. عکس ساختمان در موبایل با سایه اختصاصی روی پس‌زمینه شیری */
+        /* ۲. عکس ساختمان در موبایل با سایه اختصاصی روی پس‌زمینه شیری */
         .login-image-side {
             display: block;
             position: relative;
@@ -87,19 +86,15 @@
             overflow: hidden;
         }
 
-                .login-image-side::after {
+        .login-image-side::after {
             content: '';
             position: absolute;
-            inset: 8px;
+            inset: 0;
             background: url('building.webp') no-repeat center center;
             background-size: contain;
-            /* برش دادن دقیق خود عکس با گوشه‌های منحنی (۸ پیکسل انحنای نرم) */
-            clip-path: inset(0 round 8px);
-            /* سایه پشت همان عکسِ کرو شده */
-            filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.22));
+            /* سایه سه‌بعدی و طبیعی دور خود ساختمان */
+            filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.28));
         }
-
-
 
 
         
