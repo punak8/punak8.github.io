@@ -1247,8 +1247,25 @@ if(!card)return; let epoch=0, busy=false, appState={db:null,currentUser:null,isA
 window.updatePdfArchive=function(next){appState=next||appState;sync()};
 const $=id=>document.getElementById(id), status=t=>{$('pdf-status').textContent=t};
 function state(){return !!(appState.db && appState.currentUser && !$('dashboard').classList.contains('hidden'));}
-function titleFromKey(name){try{const m=name.match(/^([0-9]+)-([0-9a-f-]{36})--([A-Za-z0-9_-]+)\.pdf$/);if(!m)return null;let b=m[3].replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(_){return null}}
-function keyFor(title){const bytes=new TextEncoder().encode(title);let bin='';bytes.forEach(x=>bin+=String.fromCharCode(x));return Date.now()+'-'+crypto.randomUUID()+'--'+btoa(bin).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')+'.pdf'}
+function titleFromKey(name){
+  try{
+    const m=name.match(/^([0-9]+)-([0-9a-f-]{36})--([A-Za-z0-9_-]+)\.([a-zA-Z0-9]+)$/);
+    if(!m)return null;
+    let b=m[3].replace(/-/g,'+').replace(/_/g,'/');
+    b+='='.repeat((4-b.length%4)%4);
+    const bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+    const title=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    return {title, ext: m[4].toLowerCase()};
+  }catch(_){return null}
+}
+
+function keyFor(title, ext){
+  const bytes=new TextEncoder().encode(title);
+  let bin='';
+  bytes.forEach(x=>bin+=String.fromCharCode(x));
+  return Date.now()+'-'+crypto.randomUUID()+'--'+btoa(bin).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')+'.' + ext;
+}
+
 function clean(t){return t.replace(/[\\/:*?"<>|]+/g,'_').trim().slice(0,100)||'report'}
 async function refresh(){const my=epoch;if(!state())return;status('در حال دریافت فهرست…');$('pdf-items').replaceChildren();try{let all=[],offset=0;while(true){const r=await appState.db.storage.from(BUCKET).list('',{limit:100,offset,sortBy:{column:'name',order:'desc'}});if(r.error)throw r.error;const batch=r.data||[];all.push(...batch);if(batch.length<100)break;offset+=batch.length}if(my!==epoch||!state())return;for(const obj of all){const title=titleFromKey(obj.name);if(title===null)continue;const li=document.createElement('li'),label=document.createElement('span'),btn=document.createElement('button');label.textContent=title;btn.type='button';btn.textContent='دانلود';btn.onclick=()=>download(obj.name,title,my);li.append(label,btn);$('pdf-items').append(li)}status(all.length?'':'هنوز گزارشی ثبت نشده است.')}catch(e){if(my===epoch)status('خطا در دریافت فهرست؛ اتصال و مجوزها را بررسی و دوباره تلاش کنید.')}}
 async function download(name,title,my){if(!state()||my!==epoch)return;status('در حال آماده‌سازی دانلود…');try{const r=await appState.db.storage.from(BUCKET).download(name);if(r.error)throw r.error;if(!state()||my!==epoch)return;const u=URL.createObjectURL(r.data),a=document.createElement('a');a.href=u;a.download=clean(title)+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);status('دانلود آغاز شد.')}catch(e){if(my===epoch)status('دانلود انجام نشد؛ دوباره تلاش کنید.')}}
