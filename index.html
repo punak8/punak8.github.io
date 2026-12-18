@@ -90,13 +90,15 @@
                 .login-image-side::after {
             content: '';
             position: absolute;
-            inset: 8px; /* کمی فاصله نرم از لبه‌ها برای نمایان شدن انحنا و پخش سایه */
+            inset: 8px;
             background: url('building.webp') no-repeat center center;
             background-size: contain;
-            border-radius: 12px; /* انحنای ملایم گوشه‌ها */
-            /* سایه نرم و سه‌بعدی */
+            /* برش دادن دقیق خود عکس با گوشه‌های منحنی (۸ پیکسل انحنای نرم) */
+            clip-path: inset(0 round 8px);
+            /* سایه پشت همان عکسِ کرو شده */
             filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.22));
         }
+
 
 
 
