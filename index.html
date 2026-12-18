@@ -340,6 +340,22 @@
             margin: 6px 0;
             letter-spacing: -0.5px;
         }
+
+                /* جلوگیری از انتخاب متن و کپی برداری در کل صفحه */
+        body {
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* استثنا: فیلدهای ورود اطلاعات قابل تایپ و انتخاب بمانند */
+        input, textarea, select {
+            -webkit-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        
     </style>
 </head>
 <body>
@@ -1273,6 +1289,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+
+
+        // جلوگیری از باز شدن منوی راست‌کلیک
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        // جلوگیری از کلیدهای F12، مشاهده سورس (Ctrl+U)، ذخیره صفحه (Ctrl+S) و Inspect Element
+        document.addEventListener('keydown', function(e) {
+            // کلید F12
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+            // کلیدهای ترکیبی با Ctrl
+            if (e.ctrlKey) {
+                // Ctrl + Shift + I یا C یا J (کنسول و اینسپکتور مرورگر)
+                if (e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'C' || e.key === 'c' || e.key === 'J' || e.key === 'j')) {
+                    e.preventDefault();
+                    return false;
+                }
+                // Ctrl + U (مشاهده سورس کد)
+                if (e.key === 'u' || e.key === 'U') {
+                    e.preventDefault();
+                    return false;
+                }
+                // Ctrl + S (ذخیره فایل HTML روی سیستم)
+                if (e.key === 's' || e.key === 'S') {
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        });
 
     
 
