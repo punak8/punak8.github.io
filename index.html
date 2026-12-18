@@ -572,26 +572,22 @@
                     #pdf-items li { align-items: flex-start; flex-wrap: wrap; }
                 }
             </style>
-            <section id="pdf-archive-card" class="card" hidden aria-label="آرشیو فایل‌های PDF">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
-                    <h2 style="margin:0;">آرشیو گزارش‌های PDF</h2>
-                    <button id="pdf-refresh" type="button">بروزرسانی لیست</button>
-                </div>
-                <div id="pdf-admin-controls">
-                    <p style="margin:4px 0 10px; color:#555; font-size:0.9rem;">عنوان آزاد برای ماهانه، فصلی یا هر بازهٔ دلخواه</p>
-                    <label>فیلد عنوان گزارش <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی پاییز ۱۴۰۵"></label>
-                     <h2>آرشیو اسناد و گزارش‌ها</h2>
-  <p>عنوان آزاد برای گزارش‌ها، فاکتورها، تصاویر و مستندات</p>
-  
-  <div id="pdf-admin-controls">
-    <label>فیلد عنوان سند 
-      <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی، فاکتور پمپ یا صورت‌جلسه">
-    </label>
-    <label>انتخاب فایل (PDF, Word, Excel, PPT, عکس) 
-      <input id="pdf-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.bmp">
-    </label>
-    <button id="pdf-upload" type="button">بارگذاری سند / گزارش</button>
-  </div>
+              <section id="pdf-archive-card" class="card" hidden aria-label="آرشیو اسناد و گزارش‌ها">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+            <h2 style="margin:0;">آرشیو اسناد و گزارش‌ها</h2>
+            <button id="pdf-refresh" type="button">بروزرسانی لیست</button>
+        </div>
+        <div id="pdf-admin-controls">
+            <p style="margin:4px 0 10px; color:#555; font-size:0.9rem;">عنوان آزاد برای گزارش‌ها، فاکتورها، تصاویر و مستندات</p>
+            <label>فیلد عنوان سند 
+                <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی، فاکتور پمپ یا صورت‌جلسه">
+            </label>
+            <label>انتخاب فایل (PDF, Word, Excel, PPT, عکس) 
+                <input id="pdf-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.bmp">
+            </label>
+            <button id="pdf-upload" type="button">بارگذاری سند / گزارش</button>
+        </div>
+
 
                 </div>
                 <p id="pdf-status" class="pdf-status" role="status" aria-live="polite"></p>
