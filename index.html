@@ -580,8 +580,19 @@
                 <div id="pdf-admin-controls">
                     <p style="margin:4px 0 10px; color:#555; font-size:0.9rem;">عنوان آزاد برای ماهانه، فصلی یا هر بازهٔ دلخواه</p>
                     <label>فیلد عنوان گزارش <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی پاییز ۱۴۰۵"></label>
-                    <label>فایل PDF <input id="pdf-file" type="file" accept="application/pdf,.pdf"></label>
-                    <button id="pdf-upload" type="button">بارگذاری گزارش PDF</button>
+                     <h2>آرشیو اسناد و گزارش‌ها</h2>
+  <p>عنوان آزاد برای گزارش‌ها، فاکتورها، تصاویر و مستندات</p>
+  
+  <div id="pdf-admin-controls">
+    <label>فیلد عنوان سند 
+      <input id="pdf-title" maxlength="120" placeholder="مثلاً گزارش مالی، فاکتور پمپ یا صورت‌جلسه">
+    </label>
+    <label>انتخاب فایل (PDF, Word, Excel, PPT, عکس) 
+      <input id="pdf-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.bmp">
+    </label>
+    <button id="pdf-upload" type="button">بارگذاری سند / گزارش</button>
+  </div>
+
                 </div>
                 <p id="pdf-status" class="pdf-status" role="status" aria-live="polite"></p>
                 <ul id="pdf-items"></ul>
