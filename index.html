@@ -393,7 +393,7 @@
     </div>
 
     <h2 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #1e293b; white-space: nowrap;">
-    تست اتصال  امور مالی ساختمان پونک
+     امور مالی ساختمان پونک
     </h2>
 </div>
 
@@ -751,10 +751,12 @@
 
     setupUserSession(data.user);
 }
+// ۱. این تابع کمکی را در جای مناسبی از تگ <script> قرار دهید (مثلاً بالاتر از setupUserSession)
+function toPersianDigits(n) {
+    return String(n ?? "").replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
 
-        
-
-       async function setupUserSession(user) {
+async function setupUserSession(user) {
     const identity = getSessionIdentity(user.email);
     if (!identity) {
         alert("حساب واردشده الگوی نقش معتبر سامانه را ندارد.");
@@ -774,11 +776,14 @@
     const roleBadge = document.getElementById("user-role-badge");
     const title = document.getElementById("user-display-title");
 
-             const roleLabels = {
-        owner: { title: "واحد "+identity.unit+" - مالک ساکن", badge: "مالک ساکن" },
-        tenant: { title: "واحد "+identity.unit+" - مستأجر", badge: "مستأجر" },
-        nonResidentOwner: { title: "واحد "+identity.unit+" - مالک غیرساکن", badge: "مالک غیرساکن" },
-        unitResident: { title: "واحد "+identity.unit, badge: "ساکن عمومی واحد "+identity.unit }
+    // ۲. استفاده از toPersianDigits برای تبدیل شماره واحد به فارسی
+    const unitNum = toPersianDigits(identity.unit);
+
+    const roleLabels = {
+        owner: { title: "واحد " + unitNum + " - مالک ساکن", badge: "مالک ساکن" },
+        tenant: { title: "واحد " + unitNum + " - مستأجر", badge: "مستأجر" },
+        nonResidentOwner: { title: "واحد " + unitNum + " - مالک غیرساکن", badge: "مالک غیرساکن" },
+        unitResident: { title: "واحد " + unitNum, badge: "ساکن عمومی واحد " + unitNum }
     };
 
     if (title) {
@@ -804,6 +809,7 @@
             }
         }
     }
+
 
     const adminCreateCharge = document.getElementById("admin-create-charge");
     if (adminCreateCharge) {
