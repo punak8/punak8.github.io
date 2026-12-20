@@ -774,11 +774,11 @@
     const roleBadge = document.getElementById("user-role-badge");
     const title = document.getElementById("user-display-title");
     
-    const roleLabels = {
-        owner: { title: "واحد "+identity.unit+" - مالک ساکن", badge: "مالک ساکن" },
-        tenant: { title: "واحد "+identity.unit+" - مستأجر", badge: "مستأجر" },
-        nonResidentOwner: { title: "واحد "+identity.unit+" - مالک غیرساکن", badge: "مالک غیرساکن" },
-        unitResident: { title: "واحد "+identity.unit, badge: "ساکن عمومی واحد "+identity.unit }
+     const roleLabels = {
+        owner: { title: "واحد " + toPersianDigits(identity.unit) + " - مالک ساکن", badge: "مالک ساکن" },
+        tenant: { title: "واحد " + toPersianDigits(identity.unit) + " - مستأجر", badge: "مستأجر" },
+        nonResidentOwner: { title: "واحد " + toPersianDigits(identity.unit) + " - مالک غیرساکن", badge: "مالک غیرساکن" },
+        unitResident: { title: "واحد " + toPersianDigits(identity.unit), badge: "ساکن عمومی واحد " + toPersianDigits(identity.unit) }
     };
 
     if (title) {
