@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست اعلان ساختمان پونک</title>
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f6f9;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            max-width: 400px;
+            width: 100%;
+        }
+        button {
+            background-color: #0d9488;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        button:active {
+            background-color: #0f766e;
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="color: #1e293b; margin-top: 0;">🏢 سامانه ساختمان پونک</h2>
+    <p>برای آزمایش دریافت اعلان روی این گوشی، دکمهٔ زیر را بزنید:</p>
+    <button id="btnNotify" onclick="runNotificationTest()">ارسال اعلان آزمایشی</button>
+    <div id="status">در انتظار لمس دکمه...</div>
+</div>
+
+<script>
+async function runNotificationTest() {
+    const statusDiv = document.getElementById('status');
+
+    if (!("Notification" in window)) {
+        statusDiv.innerText = "❌ متأسفانه مرورگر شما از اعلان‌ها پشتیبانی نمی‌کند.";
+        return;
+    }
+
+    statusDiv.innerText = "⏳ در حال بررسی مجوز مرورگر...";
+
+    try {
+        let permission = Notification.permission;
+        if (permission !== 'granted') {
+            permission = await Notification.requestPermission();
+        }
+
+        if (permission === 'granted') {
+            statusDiv.innerText = "✅ مجوز تأیید شد! در حال ارسال اعلان...";
+
+            if ('serviceWorker' in navigator) {
+                const reg = await navigator.serviceWorker.register('sw.js').catch(() => null);
+                
+                if (reg && reg.showNotification) {
+                    await reg.showNotification("🏢 ساختمان پونک", {
+                        body: "واحد ۴ مبلغ ۱,۲۰۰,۰۰۰ تومان واریز و رسید ثبت کرد.",
+                        icon: "building.webp",
+                        badge: "building.webp",
+                        vibrate: [200, 100, 200]
+                    });
+                } else {
+                    new Notification("🏢 ساختمان پونک", {
+                        body: "واحد ۴ مبلغ ۱,۲۰۰,۰۰۰ تومان واریز و رسید ثبت کرد.",
+                        icon: "building.webp"
+                    });
+                }
+            } else {
+                new Notification("🏢 ساختمان پونک", {
+                    body: "واحد ۴ مبلغ ۱,۲۰۰,۰۰۰ تومان واریز و رسید ثبت کرد.",
+                    icon: "building.webp"
+                });
+            }
+
+            statusDiv.innerHTML = "🎉 <b>اعلان ارسال شد!</b><br>بالای صفحه گوشی خود (نوار اعلان‌ها) را نگاه کنید.";
+        } else {
+            statusDiv.innerText = "⚠️ مجوز اعلان رد شد (Block). لطفاً در تنظیمات مرورگر اجازه را صادر کنید.";
+        }
+    } catch (err) {
+        statusDiv.innerText = "خطا در ارسال اعلان: " + err.message;
+    }
+}
+</script>
+
+</body>
+</html>
